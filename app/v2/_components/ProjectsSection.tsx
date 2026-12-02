@@ -92,7 +92,12 @@ function ProjectCard({
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    if (prefersReduced) return;
+    if (prefersReduced) {
+      // Sem animação o GSAP não roda: desfaz o estado fechado do inline style
+      frame.style.clipPath = "inset(0% round 15px)";
+      scrollLayer.style.transform = "scale(1)";
+      return;
+    }
 
     const ctx = gsap.context(() => {
       gsap.set(card, { autoAlpha: 0, y: 48 });
