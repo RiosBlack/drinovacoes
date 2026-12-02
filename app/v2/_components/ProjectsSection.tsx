@@ -96,6 +96,11 @@ function ProjectCard({
       // Sem animação o GSAP não roda: desfaz o estado fechado do inline style
       frame.style.clipPath = "inset(0% round 15px)";
       scrollLayer.style.transform = "scale(1)";
+      // A seta só aparece no hover; sem GSAP ela ficaria sobre o título
+      if (arrow) {
+        arrow.style.opacity = "0";
+        arrow.style.visibility = "hidden";
+      }
       return;
     }
 

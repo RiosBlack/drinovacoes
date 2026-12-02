@@ -31,11 +31,28 @@ stack, `href` da demo e `accentColor`).
 - `app/services/portfolio.ts` permanece intacto (Sanity para o blog e para o
   componente legado `Highlights`).
 
+## Home v2 (seção Projetos)
+
+- `app/v2/_components/ProjectsSection.tsx` passa a consumir `app/data/projects.ts`
+  (mesma fonte das rotas legadas); `app/v2/_data/projects.json` foi removido.
+- Cada card renderiza `next/image` (`fill` + `object-cover`) quando o projeto não
+  tem vídeo; o suporte a vídeo continua opcional.
+- Chips de filtro por categoria removidos (cada projeto tem um segmento próprio);
+  `PAGE_SIZE = 6` para os seis cards em uma página.
+- O rodapé do card mostra o segmento localizado (PT/EN) no lugar da categoria.
+- `prefers-reduced-motion`: sem GSAP, o card abre direto (`clip-path` e `scale`
+  zerados) e a seta de hover fica oculta, sem sobrepor o título.
+
 ## Arquivos alterados
 
+- `app/data/projects.ts` (novo)
 - `app/services/projects.ts` (novo)
 - `app/projetos/page.tsx`
 - `app/[id]/page.tsx`
+- `app/v2/_components/ProjectsSection.tsx`
+- `app/v2/_i18n/translations.ts`
+- `app/v2/_data/projects.json` (removido)
+- `public/projetos/*.webp` (6 imagens)
 - `changelogs/2026-12-02-portfolio-6-projetos.md` (novo)
 - `AGENTS.md`
 
