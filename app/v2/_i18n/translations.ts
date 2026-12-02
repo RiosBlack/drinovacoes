@@ -26,9 +26,8 @@ export const translations = {
     "lang.current": "EN",
     "projects.title": "Projects",
     "projects.description":
-      "Pick a category and browse the work we ship — software, websites, e-commerce and AI.",
-    "projects.all": "All",
-    "projects.categoryLabel": "Category",
+      "A selection of the work we ship — websites, e-commerce, software and AI.",
+    "projects.segmentLabel": "Segment",
     "projects.open": "Open project",
     "projects.prev": "Previous",
     "projects.next": "Next",
@@ -74,9 +73,8 @@ export const translations = {
     "lang.current": "PT",
     "projects.title": "Projetos",
     "projects.description":
-      "Escolha a categoria e veja o que entregamos — software, sites, e-commerce e IA.",
-    "projects.all": "Todos",
-    "projects.categoryLabel": "Categoria",
+      "Uma seleção do que entregamos — sites, e-commerce, software e IA.",
+    "projects.segmentLabel": "Segmento",
     "projects.open": "Abrir projeto",
     "projects.prev": "Anterior",
     "projects.next": "Próxima",

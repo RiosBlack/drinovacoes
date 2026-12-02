@@ -9,35 +9,17 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import gsap from "gsap";
+import Image from "next/image";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "../_i18n/LanguageProvider";
 import type { Language } from "../_i18n/translations";
-import projectsData from "../_data/projects.json";
+import { localized, projects, type Project } from "@/app/data/projects";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Localized = { en: string; pt: string };
-
-type Category = {
-  id: string;
-  label: Localized;
-};
-
-type Project = {
-  id: string;
-  title: Localized;
-  category: string;
-  video: string;
-  href: string;
-  featured?: boolean;
-};
-
-const categories = projectsData.categories as Category[];
-const projects = projectsData.projects as Project[];
-
 const LUSION_EASE_GSAP = "power3.out";
-/** Quantidade de projetos visíveis por página no grid */
-const PAGE_SIZE = 4;
+/** Todos os projetos do hub cabem em uma única página */
+const PAGE_SIZE = 6;
 
 function ArrowIcon({ className }: { className?: string }) {
   return (
@@ -55,10 +37,6 @@ function ArrowIcon({ className }: { className?: string }) {
   );
 }
 
-function localized(value: Localized, lang: Language) {
-  return value[lang] ?? value.en;
-}
-
 type HoverTweens = {
   x: gsap.QuickToFunc;
   y: gsap.QuickToFunc;
@@ -68,12 +46,12 @@ type HoverTweens = {
 function ProjectCard({
   project,
   lang,
-  categoryLabel,
+  segmentLabel,
   openLabel,
 }: {
   project: Project;
   lang: Language;
-  categoryLabel: string;
+  segmentLabel: string;
   openLabel: string;
 }) {
   const cardRef = useRef<HTMLElement | null>(null);
@@ -85,7 +63,6 @@ function ProjectCard({
   const arrowRef = useRef<HTMLSpanElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const hoverTween = useRef<HoverTweens | null>(null);
-  const category = categories.find((c) => c.id === project.category);
   const hasHref = Boolean(project.href && project.href !== "#");
 
   const play = useCallback(() => {
@@ -115,7 +92,17 @@ function ProjectCard({
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    if (prefersReduced) return;
+    if (prefersReduced) {
+      // Sem animação o GSAP não roda: desfaz o estado fechado do inline style
+      frame.style.clipPath = "inset(0% round 15px)";
+      scrollLayer.style.transform = "scale(1)";
+      // A seta só aparece no hover; sem GSAP ela ficaria sobre o título
+      if (arrow) {
+        arrow.style.opacity = "0";
+        arrow.style.visibility = "hidden";
+      }
+      return;
+    }
 
     const ctx = gsap.context(() => {
       gsap.set(card, { autoAlpha: 0, y: 48 });
@@ -301,25 +288,34 @@ function ProjectCard({
             className="absolute inset-[-10%] will-change-transform"
             style={{ transformOrigin: "50% 50%" }}
           >
-            <video
-              ref={videoRef}
-              src={project.video}
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              aria-hidden="true"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
+            {project.video ? (
+              <video
+                ref={videoRef}
+                src={project.video}
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                aria-hidden="true"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            ) : (
+              <Image
+                src={project.image}
+                alt=""
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
+              />
+            )}
           </div>
         </div>
       </div>
 
       <div ref={footerRef} className="project-card-footer mt-5 px-0.5 md:mt-6">
         <p className="mb-3 text-[0.7rem] uppercase tracking-[0.14em] text-white/45 md:text-[0.9vw]">
-          {category
-            ? `${localized(category.label, lang)}`
-            : categoryLabel}
+          <span className="sr-only">{segmentLabel}: </span>
+          {localized(project.segment, lang)}
         </p>
 
         <div className="relative flex min-h-[1.15em] items-center overflow-hidden">
@@ -378,38 +374,15 @@ export default function ProjectsSection() {
   const { t, lang } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const lineRef = useRef<SVGPathElement>(null);
-  const [activeCategory, setActiveCategory] = useState<string>("all");
   const [page, setPage] = useState(0);
 
-  const counts = useMemo(() => {
-    const map: Record<string, number> = {};
-    for (const project of projects) {
-      map[project.category] = (map[project.category] ?? 0) + 1;
-    }
-    return map;
-  }, []);
-
-  const visibleCategories = useMemo(
-    () => categories.filter((c) => (counts[c.id] ?? 0) > 0),
-    [counts],
-  );
-
-  const filtered = useMemo(() => {
-    if (activeCategory === "all") return projects;
-    return projects.filter((p) => p.category === activeCategory);
-  }, [activeCategory]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(projects.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages - 1);
 
   const pageItems = useMemo(() => {
     const start = safePage * PAGE_SIZE;
-    return filtered.slice(start, start + PAGE_SIZE);
-  }, [filtered, safePage]);
-
-  useEffect(() => {
-    setPage(0);
-  }, [activeCategory]);
+    return projects.slice(start, start + PAGE_SIZE);
+  }, [safePage]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -459,12 +432,6 @@ export default function ProjectsSection() {
     const timer = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => cancelAnimationFrame(timer);
   }, [pageItems]);
-
-  const onChipClick =
-    (id: string) => (event: ReactMouseEvent<HTMLButtonElement>) => {
-      event.preventDefault();
-      setActiveCategory(id);
-    };
 
   const goToPage = (next: number) => {
     setPage(Math.max(0, Math.min(totalPages - 1, next)));
@@ -520,50 +487,7 @@ export default function ProjectsSection() {
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label={t("projects.title")}
-          className="projects-reveal mb-10 flex flex-wrap gap-2 md:mb-14"
-        >
-          <button
-            type="button"
-            aria-pressed={activeCategory === "all"}
-            onClick={onChipClick("all")}
-            className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
-              activeCategory === "all"
-                ? "bg-[#19E57B] text-black"
-                : "border border-white/25 bg-transparent text-white hover:border-white/50"
-            }`}
-          >
-            {t("projects.all")}
-            <span className="ml-1.5 tabular-nums opacity-70">
-              {projects.length}
-            </span>
-          </button>
-
-          {visibleCategories.map((category) => {
-            const active = activeCategory === category.id;
-            const count = counts[category.id] ?? 0;
-            return (
-              <button
-                key={category.id}
-                type="button"
-                aria-pressed={active}
-                onClick={onChipClick(category.id)}
-                className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
-                  active
-                    ? "bg-[#19E57B] text-black"
-                    : "border border-white/25 bg-transparent text-white hover:border-white/50"
-                }`}
-              >
-                {localized(category.label, lang)}
-                <span className="ml-1.5 tabular-nums opacity-70">{count}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Grid: no máximo 4 projetos por página */}
+        {/* Grid dos 6 projetos do hub (uma única página) */}
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-x-8 md:gap-y-24 lg:gap-x-10">
           {pageItems.map((project, index) => (
             <div
@@ -573,7 +497,7 @@ export default function ProjectsSection() {
               <ProjectCard
                 project={project}
                 lang={lang}
-                categoryLabel={t("projects.categoryLabel")}
+                segmentLabel={t("projects.segmentLabel")}
                 openLabel={t("projects.open")}
               />
             </div>

@@ -20,12 +20,13 @@ app/
   v2/                             # Experiência principal do site (também servida em `/`)
   v2/_i18n/                       # i18n leve (EN padrão + PT): provider + dicionário
   v2/_components/                 # Preloader, Hero, Projects, About, Contact, LetterGlitch, RotatingSeal, PortraitMark, BackgroundAudio
-  v2/_data/projects.json          # Projetos estáticos da section 2 (vídeo, categoria, href)
+  data/projects.ts                # Fonte única dos 6 projetos (home v2, /projetos e /[id])
   _components/portfolio/          # Componentes do novo portfólio
   _components/portfolio/project-detail/  # Layout de detalhe de projeto
   hooks/useSmoothScroll.ts        # Lenis + GSAP ticker
   data/portfolio.ts        # Dados estáticos do portfólio
-  services/portfolio.ts    # Acesso aos projetos
+  services/projects.ts     # Projetos da fonte estática (rotas /projetos e /[id])
+  services/portfolio.ts    # Sanity: blog e leituras legadas de projetos
   page.tsx                 # Home (= experiência v2)
   icon.png / apple-icon.png # Favicon (logo-dr-mark)
   projetos/page.tsx        # Lista de projetos
@@ -45,6 +46,7 @@ sanity/client.ts           # Cliente Sanity (blog)
 
 ## Changelog
 
+- [2026-12-02 — Portfólio com 6 projetos pela fonte estática](./changelogs/2026-12-02-portfolio-6-projetos.md)
 - [2026-11-17 — Fix build Vercel (LetterGlitch props)](./changelogs/2026-11-17-fix-letterglitch-build-types.md)
 - [2026-11-17 — v2 como home + ícone novo](./changelogs/2026-11-17-v2-replace-home-and-icon.md)
 - [2026-11-17 — v2 / Section contato (“Let’s work together”)](./changelogs/2026-11-17-v2-contact-section.md)
