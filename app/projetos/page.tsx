@@ -1,36 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "../_components/portfolio/Navbar";
 import Footer from "../_components/portfolio/Footer";
 import { useSmoothScroll } from "../hooks/useSmoothScroll";
-import { getProjects } from "../services/portfolio";
-import type { Project } from "../types/portfolio";
+import { getStaticProjects } from "../services/projects";
+
+const projects = getStaticProjects();
 
 export default function ProjetosPage() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
-
   useSmoothScroll();
-
-  useEffect(() => {
-    async function fetchProjects() {
-      try {
-        const data = await getProjects();
-        setProjects(data);
-      } catch {
-        setProjects([]);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchProjects();
-  }, []);
 
   return (
     <main className="min-h-screen bg-[#f5f5f7]">
@@ -51,11 +31,7 @@ export default function ProjetosPage() {
           Explore o portfólio completo da DR Inovações.
         </p>
 
-        {loading && (
-          <p className="mt-16 text-center text-[#86868b]">Carregando...</p>
-        )}
-
-        {!loading && projects.length === 0 && (
+        {projects.length === 0 && (
           <p className="mt-16 text-center text-[#86868b]">
             Nenhum projeto encontrado.
           </p>
@@ -63,11 +39,10 @@ export default function ProjetosPage() {
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((project) => (
-            <button
+            <Link
               key={project.id}
-              type="button"
-              onClick={() => router.push(`/${project.slug}`)}
-              className="group overflow-hidden rounded-2xl bg-white text-left shadow-sm transition-shadow hover:shadow-lg"
+              href={`/${project.slug}`}
+              className="group overflow-hidden rounded-2xl bg-white text-left shadow-sm transition-shadow hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A227]"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-[#e8e8ed]">
                 {project.coverImage && (
@@ -81,7 +56,7 @@ export default function ProjetosPage() {
                 )}
               </div>
               <div className="p-6">
-                <p className="text-xs text-[#86868b]">{project.publishedAt}</p>
+                <p className="text-xs text-[#86868b]">{project.category.title}</p>
                 <h2 className="mt-1 text-lg font-semibold text-[#1d1d1f]">
                   {project.title}
                 </h2>
@@ -94,7 +69,7 @@ export default function ProjetosPage() {
                   </p>
                 )}
               </div>
-            </button>
+            </Link>
           ))}
         </div>
       </section>

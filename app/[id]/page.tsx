@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProjectBySlug } from "@/app/services/portfolio";
+import { getStaticProjectBySlug } from "@/app/services/projects";
 import Footer from "@/app/_components/portfolio/Footer";
 import ProjectDetailAnimations from "@/app/_components/portfolio/project-detail/ProjectDetailAnimations";
 import ProjectDetailCta from "@/app/_components/portfolio/project-detail/ProjectDetailCta";
@@ -17,8 +17,8 @@ interface Props {
   };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const project = await getProjectBySlug(params.id);
+export function generateMetadata({ params }: Props): Metadata {
+  const project = getStaticProjectBySlug(params.id);
 
   if (!project) {
     return { title: "Projeto não encontrado — DR Inovações" };
@@ -30,8 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function Page({ params }: Props) {
-  const project = await getProjectBySlug(params.id);
+export default function Page({ params }: Props) {
+  const project = getStaticProjectBySlug(params.id);
 
   if (!project) {
     notFound();
